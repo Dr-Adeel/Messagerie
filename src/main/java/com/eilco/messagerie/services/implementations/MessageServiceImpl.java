@@ -21,6 +21,7 @@ import com.eilco.messagerie.services.interfaces.INotificationService;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -165,9 +166,9 @@ public class MessageServiceImpl implements IMessageService {
     }
 
     @Override
-    public void markAsRead(Long messageId) {
-        MessageStatus status = messageStatusRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Message Status not found"));
+    public void markAsRead(Long messageId, String username) {
+        MessageStatus status = messageStatusRepository.findByMessageIdAndReceiverUsername(messageId, username)
+                .orElseThrow(() -> new AccessDeniedException("Message is not available to the authenticated user"));
         status.setRead(true);
         messageStatusRepository.save(status);
     }

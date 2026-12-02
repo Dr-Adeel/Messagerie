@@ -14,7 +14,7 @@ public interface IMessageService {
 
     List<MessageResponse> getGroupMessages(Long groupId);
 
-    void markAsRead(Long messageId);
+    void markAsRead(Long messageId, String username);
 
     long getUnreadCount(String username);
 }

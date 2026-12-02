@@ -75,4 +75,11 @@ public class MessageController {
         log.info("[MESSAGE CONTROLLER] User '{}' has {} unread messages", authentication.getName(), count);
         return ResponseEntity.ok(count);
     }
+
+    @PutMapping("/read/{messageId}")
+    @Operation(summary = "Mark a message as read")
+    public ResponseEntity<Void> markAsRead(@PathVariable Long messageId, Authentication authentication) {
+        messageService.markAsRead(messageId, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
 }
