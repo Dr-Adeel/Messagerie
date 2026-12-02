@@ -4,10 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -84,5 +90,48 @@ class GroupServiceTest {
 
         assertThat(user.getGroup()).isNull();
         verify(userRepository).save(user);
+    }
+
+    @Test
+    void deleteGroupClearsMembersWhenRequestedByCreator() {
+        Group group = new Group();
+        group.setId(1L);
+        User creator = new User();
+        creator.setUsername("alice");
+        group.setCreator(creator);
+
+        User member = new User();
+        member.setGroup(group);
+        given(groupRepository.findById(1L)).willReturn(Optional.of(group));
+        given(userRepository.findByGroupId(1L)).willReturn(List.of(member));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("alice", "password"));
+
+        groupService.deleteGroup(1L);
+
+        assertThat(member.getGroup()).isNull();
+        verify(userRepository).saveAll(List.of(member));
+        verify(groupRepository).delete(group);
+    }
+
+    @Test
+    void deleteGroupRejectsNonCreator() {
+        Group group = new Group();
+        group.setId(1L);
+        User creator = new User();
+        creator.setUsername("alice");
+        group.setCreator(creator);
+        given(groupRepository.findById(1L)).willReturn(Optional.of(group));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("bob", "password"));
+
+        assertThrows(AccessDeniedException.class, () -> groupService.deleteGroup(1L));
+
+        verify(groupRepository, never()).delete(any(Group.class));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
     }
 }

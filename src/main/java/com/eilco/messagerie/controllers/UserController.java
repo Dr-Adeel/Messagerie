@@ -2,6 +2,8 @@ package com.eilco.messagerie.controllers;
 
 import com.eilco.messagerie.models.response.UserResponse;
 import com.eilco.messagerie.services.interfaces.IUserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,6 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "Users", description = "User directory")
 @Slf4j
 public class UserController {
 
@@ -20,6 +23,7 @@ public class UserController {
     }
 
     @GetMapping
+    @Operation(summary = "List users")
     public ResponseEntity<List<UserResponse>> getAllUsers() {
         log.info("[USER CONTROLLER] GET /api/users - Fetching all users");
 

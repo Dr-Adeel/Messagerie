@@ -6,6 +6,9 @@ import com.eilco.messagerie.models.response.JwtResponse;
 import com.eilco.messagerie.models.response.UserResponse;
 import com.eilco.messagerie.security.jwt.JwtUtils;
 import com.eilco.messagerie.services.interfaces.IUserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Authentication", description = "User registration and sign-in")
 @Slf4j
 public class AuthController {
 
@@ -33,7 +37,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> registerUser(@RequestBody UserRequest userRequest) {
+    @Operation(summary = "Register a user")
+    public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody UserRequest userRequest) {
         log.info("[AUTH CONTROLLER] Register request received for username='{}'",
                 userRequest.getUsername());
 
@@ -46,7 +51,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<JwtResponse> loginUser(@RequestBody LoginRequest loginRequest) {
+    @Operation(summary = "Sign in and receive a JWT")
+    public ResponseEntity<JwtResponse> loginUser(@Valid @RequestBody LoginRequest loginRequest) {
         log.info("[AUTH CONTROLLER] Login attempt for username='{}'",
                 loginRequest.username());
 
