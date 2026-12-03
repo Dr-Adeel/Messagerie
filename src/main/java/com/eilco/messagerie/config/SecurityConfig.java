@@ -15,6 +15,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
@@ -53,7 +54,16 @@ public class SecurityConfig {
                         .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(auth -> auth
-                                    .requestMatchers("/api/auth/**", "/h2-console/**", "/ws/**", "/ws-raw/**")
+                                    // Explicit Ant matchers avoid DispatcherServletDelegatingRequestMatcher,
+                                    // which breaks MockMvc when multiple servlets (e.g. WebSocket) are registered.
+                                    .requestMatchers(
+                                                new AntPathRequestMatcher("/api/auth/**"),
+                                                new AntPathRequestMatcher("/h2-console/**"),
+                                                new AntPathRequestMatcher("/ws/**"),
+                                                new AntPathRequestMatcher("/ws-raw/**"),
+                                                new AntPathRequestMatcher("/swagger-ui.html"),
+                                                new AntPathRequestMatcher("/swagger-ui/**"),
+                                                new AntPathRequestMatcher("/v3/api-docs/**"))
                                     .permitAll()
                                     .anyRequest().authenticated());
 
