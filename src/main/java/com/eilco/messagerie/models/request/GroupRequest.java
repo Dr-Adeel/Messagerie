@@ -2,7 +2,6 @@ package com.eilco.messagerie.models.request;
 
 import com.eilco.messagerie.repositories.entities.Group;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,7 +17,7 @@ public class GroupRequest {
     @Size(min = 3, max = 100, message = "Le nom doit contenir entre 3 et 100 caractères.")
     private String name;
 
-    @NotNull(message = "L'ID du créateur est requis.")
+    // Optional: creator is taken from the authenticated principal, not the request body.
     private Long creatorId;
 
     @Builder
